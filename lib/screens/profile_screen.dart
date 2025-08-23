@@ -1,115 +1,249 @@
 import 'package:flutter/material.dart';
 import 'package:musicapp/screens/song_list_screen.dart';
 import 'package:musicapp/screens/weather_screen.dart';
+import 'package:musicapp/screens/favorites_screen.dart';
+import 'package:musicapp/screens/calendario.dart';
+import 'package:musicapp/widgets/background_scaffold.dart';
 
-class ProfileScreen extends StatelessWidget {
+
+// 🔹 Bio en varias líneas
+const String profileBio = '''
+🎶 Amante de la música y la programación 🎧  
+💻 Desarrollador Flutter | Backend .NET | MongoDB  
+🎨 Apasionado por el diseño moderno y minimalista  
+🚀 Siempre aprendiendo y creando proyectos innovadores  
+📍 Puebla, México
+''';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen>
+    with SingleTickerProviderStateMixin {
+  int _selectedIndex = 1; // por defecto: Home
+
+  final List<Widget> _screens = const [
+    Center(
+        child: Text("👤 Perfil",
+            style: TextStyle(fontSize: 22, color: Colors.white))),
+    ProfileCard(),
+    SongListScreen(),
+    FavoritesScreen(),
+    CalendarioScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: ProfileAppBar(),
-      body: Center(child: ProfileCard()),
-      bottomNavigationBar: ProfileBottomBar(),
+    return BackgroundScaffold(
+      appBar: const ProfileAppBar(),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 600),
+        transitionBuilder: (child, animation) {
+          final offsetAnim = Tween<Offset>(
+            begin: const Offset(0.2, 0),
+            end: Offset.zero,
+          ).animate(animation);
+          return SlideTransition(
+            position: offsetAnim,
+            child: FadeTransition(opacity: animation, child: child),
+          );
+        },
+        child: _screens[_selectedIndex],
+      ),
+      bottomNavigationBar: ProfileBottomBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
+      ),
     );
   }
 }
 
 class ProfileBottomBar extends StatelessWidget {
-  const ProfileBottomBar({super.key});
+  final int selectedIndex;
+  final Function(int) onItemTapped;
+
+  const ProfileBottomBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onItemTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: Color(0xFF00D9FF),
-        boxShadow: [
+        gradient: const LinearGradient(
+          colors: [Colors.deepOrange, Colors.orangeAccent],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
-            blurRadius: 5,
+            blurRadius: 8,
             offset: Offset(0, -2),
           ),
         ],
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(25),
+          topRight: Radius.circular(25),
         ),
       ),
       child: Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            IconButton(onPressed: () {}, icon: Icon(Icons.account_box)),
-            IconButton(onPressed: () {}, icon: Icon(Icons.home)),
-            IconButton(onPressed: () {}, icon: Icon(Icons.exit_to_app)),
+            _buildNavItem(Icons.account_box, 0, selectedIndex, onItemTapped),
+            _buildNavItem(Icons.home, 1, selectedIndex, onItemTapped),
+            _buildNavItem(Icons.music_note, 2, selectedIndex, onItemTapped),
+            _buildNavItem(Icons.favorite, 3, selectedIndex, onItemTapped),
+            _buildNavItem(Icons.calendar_today, 4, selectedIndex, onItemTapped),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(
+      IconData icon, int index, int selectedIndex, Function(int) onTap) {
+    final bool isSelected = index == selectedIndex;
+
+    return GestureDetector(
+      onTap: () => onTap(index),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 1, end: isSelected ? 1.3 : 1),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.elasticOut,
+        builder: (context, scale, child) {
+          return Transform.scale(
+            scale: scale,
+            child: Icon(
+              icon,
+              color: isSelected ? Colors.white : Colors.white70,
+              size: isSelected ? 30 : 26,
+            ),
+          );
+        },
       ),
     );
   }
 }
 
 class ProfileCard extends StatelessWidget {
-  ProfileCard({super.key});
+  const ProfileCard({super.key});
 
-  final String profileName = 'Joshua Zaquiel  Bedolla';
+  final String profileName = 'Joshua Zaquiel Morales Bedolla';
+  final String cardProfilePhoto = 'assets/img/profile.jpg'; // 📌 ahora local
 
-  final String cardProfilePhoto =
-      'https://i.pinimg.com/736x/5a/ca/4c/5aca4c854ea64f8d5abb3e3db31317f2.jpg';
-  final TextStyle textCardStyle = TextStyle(
-    fontFamily: 'monospace',
-    fontSize: 30,
-    fontWeight: FontWeight.w200,
-    color: Colors.white,
-  );
-
-  final cardDecoration = BoxDecoration(
-    gradient: RadialGradient(
-      colors: [Colors.cyan, Colors.black, Colors.blue],
-      radius: 2,
-      center: Alignment.bottomCenter,
-      focal: AlignmentGeometry.directional(0, 1.2),
-      focalRadius: 0.1,
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.grey,
-        spreadRadius: 5,
-        blurRadius: 7,
-        offset: Offset(0, 3),
-      ),
-    ],
-    borderRadius: BorderRadius.circular(20),
-  );
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 500,
-      width: 300,
-      padding: EdgeInsets.symmetric(vertical: 30, horizontal: 10),
-      decoration: cardDecoration,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.network(cardProfilePhoto, width: 150),
-          Spacer(),
-          Text(
-            'Hola soy $profileName',
-            textAlign: TextAlign.center,
-            style: textCardStyle,
+    return Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 800),
+        curve: Curves.easeInOut,
+        height: 520,
+        width: 340,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.orange.shade400, Colors.deepOrange.shade700],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => SongListScreen()),
-              );
-            },
-            child: Text('Ver canciones'),
-          ),
-        ],
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black38,
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // 🔥 Foto con glow
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.orange.withOpacity(0.6),
+                    blurRadius: 25,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: Image.asset(
+                  cardProfilePhoto,
+                  width: 150,
+                  height: 150,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              profileName,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 10),
+            // 🔹 Aquí va la bio completa
+            const Text(
+              profileBio,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const Spacer(),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SongListScreen()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.deepOrange,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                elevation: 6,
+              ),
+              icon: const Icon(Icons.music_note),
+              label: const Text(
+                'Ver canciones',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -121,41 +255,43 @@ class ProfileAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      shape: ContinuousRectangleBorder(
+      shape: const ContinuousRectangleBorder(
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
         ),
       ),
-      title: Text('Mi aplicación'),
+      title: const Text(
+        'Mi aplicación',
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
       centerTitle: true,
-      backgroundColor: const Color(0xFF00D9FF),
+      backgroundColor: Colors.deepOrange.withOpacity(0.9),
       leading: Padding(
-        padding: EdgeInsetsGeometry.only(left: 10),
+        padding: const EdgeInsets.only(left: 10),
         child: CircleAvatar(
-          radius: 10,
-          backgroundImage: AssetImage('assets/img/rem.jpg'),
-          child: Container(
-            alignment: AlignmentGeometry.directional(1.2, 1),
-            child: Icon(Icons.circle, color: Colors.green),
+          backgroundImage: const AssetImage('assets/img/rem.jpg'),
+          child: Align(
+            alignment: const Alignment(1.2, 1),
+            child: Icon(Icons.circle, color: Colors.green, size: 14),
           ),
         ),
       ),
       actions: [
         IconButton(
-          icon: Icon(Icons.cloud),
+          icon: const Icon(Icons.cloud, size: 28),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => WeatherScreen()),
+              MaterialPageRoute(builder: (context) => const WeatherScreen()),
             );
           },
         ),
+        const SizedBox(width: 10),
       ],
-      actionsPadding: EdgeInsetsDirectional.only(end: 20),
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(60);
+  Size get preferredSize => const Size.fromHeight(60);
 }
