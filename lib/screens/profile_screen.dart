@@ -11,8 +11,9 @@ const String profileBio = '''
 🎶 Amante de la música y la programación 🎧  
 💻 Desarrollador Flutter | Backend .NET | MongoDB  
 🎨 Apasionado por el diseño moderno y minimalista  
-🚀 Siempre aprendiendo y creando proyectos innovadores  
-📍 Puebla, México
+🚀 Siempre aprendiendo y creando proyectos innovadores
+💻 Desarrollador Web Inteligente
+📍 Puebla, México,
 ''';
 
 class ProfileScreen extends StatefulWidget {

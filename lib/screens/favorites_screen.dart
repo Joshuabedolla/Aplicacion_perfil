@@ -24,7 +24,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     {"title": "Otra Noche En Miami", "image": "assets/img/X100pre.jpg", "audio": "assets/songs/06-Otra Noche En Miami.mp3"},
     {"title": "Playa Privada", "image": "assets/img/Microdosis.jpg", "audio": "assets/songs/Mora_ ELENA ROSE - PLAYA PRIVADA (Visualizer) _ MICRODOSIS(MP3_160K).mp3"},
     {"title": "Tu Con El", "image": "assets/img/cosa-nuestra-342f0e18.jpg", "audio": "assets/songs/Rauw Alejandro - Tú Con Él (Lyric Video)(MP3_160K).mp3"},
-    {"title": "TURiSTA", "image": "assets/img/debi-tirar-mas-fotos.jpg", "audio": "assets/songs/BAD BUNNY - TURiSTA (Video Oficial) _ DeBÍ TiRAR MáS FOToS(MP3_160K).mp3"}
+    {"title": "Ponte Pa Mi", "image": "assets/img/AFRODISIACO.jpg", "audio": "assets/songs/Rauw Alejandro ft. Tainy _ Pensándote (Official Audio)(MP3_160K).mp3"},
+    {"title": "Yo Lo Se", "image": "assets/img/La Revolucion.jpg", "audio": "assets/songs/Yo Lo Se(MP3_160K).mp3"},
   ];
 
   final List<Map<String, String>> allArtists = [
